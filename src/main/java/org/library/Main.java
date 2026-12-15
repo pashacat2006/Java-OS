@@ -3,6 +3,12 @@ package org.library;
 import org.library.FileTypes.Text;
 import org.library.Systems.FileSystem;
 import org.library.commands.*;
+import org.library.commands.FileCommands.*;
+
+import java.io.IOException;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.NoSuchFileException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -80,12 +86,44 @@ public class Main {
                 System.out.println("Команда не найдена");
             } else if (perm.ordinal() >= cmd.getPermission().ordinal()) {
                 String[] args = java.util.Arrays.copyOfRange(parts, 1, parts.length);
-                cmd.action(args);
+                execute(cmd, args);
             } else {
                 System.out.println("У вас недостаточно прав! Нужен уровень: " + cmd.getPermission());
             }
         }
     }
+    static void execute(Command cmd, String[] args) {
+        try {
+            cmd.action(args);
+        } catch (DirectoryNotEmptyException e) {
+            System.out.println("Папка не пуста. Для удаления с содержимым используйте rm -n <путь> -r");
+        } catch (FileAlreadyExistsException e) {
+            System.out.println("Такой файл или папка уже существует");
+        } catch (NoSuchFileException e) {
+            System.out.println("Файл или папка не найдены");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+            System.out.println(cmd.getName() + " " + cmd.getLore());
+        } catch (IOException | SecurityException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
+    }
+
+    static void registerFileCommands(Map<String, Command> commands, FileSystem fs) {
+        addCommand(commands, new PrintPathCommand(fs));
+        addCommand(commands, new ListFilesCommand(fs));
+        addCommand(commands, new ChangeDirCommand(fs));
+        addCommand(commands, new CreateDirCommand(fs));
+        addCommand(commands, new CreateFileCommand(fs));
+        addCommand(commands, new ReadFileCommand(fs));
+        addCommand(commands, new EditFileCommand(fs));
+        addCommand(commands, new AppendFileCommand(fs));
+        addCommand(commands, new CopyFileCommand(fs));
+        addCommand(commands, new MoveCommand(fs));
+        addCommand(commands, new RemoveCommand(fs));
+        commands.put("mkdir", commands.get("mdir"));
+    }
+
     private static void addCommand(Map<String, Command> map, Command cmd) {
         map.put(cmd.getName().toLowerCase(Locale.ROOT), cmd);
     }
@@ -97,7 +135,7 @@ public class Main {
         addCommand(commands,new PrintCommand());
         addCommand(commands,new IconCommand());
         addCommand(commands,new HelpCommand());
-        FileCommands.register(commands, fs);
+        registerFileCommands(commands, fs);
 
         fs.registerFileType(new Text());
 

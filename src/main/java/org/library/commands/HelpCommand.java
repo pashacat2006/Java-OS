@@ -22,7 +22,8 @@ public class HelpCommand implements Command{
     @Override
     public void action(String[] args) {
         for (String command : Main.commands.keySet()) {
-            System.out.println(command + " - " + Main.commands.get(command).getLore());
+            String lore = Main.commands.get(command).getLore();
+            System.out.println(command + (lore.startsWith("-") ? " " : " — ") + lore);
         }
         System.out.println("stop - stop os");
     }

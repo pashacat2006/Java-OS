@@ -1,0 +1,37 @@
+package org.library.commands.FileCommands;
+
+import org.library.Permissions;
+import org.library.Systems.FileSystem;
+import org.library.commands.Command;
+import org.library.commands.Flags;
+
+import java.io.IOException;
+
+public class CreateDirCommand implements Command {
+    private final FileSystem fs;
+
+    public CreateDirCommand(FileSystem fs) {
+        this.fs = fs;
+    }
+
+    @Override
+    public Permissions getPermission() {
+        return Permissions.GUEST;
+    }
+
+    @Override
+    public String getName() {
+        return "mdir";
+    }
+
+    @Override
+    public String getLore() {
+        return "-n <путь> — создать папку";
+    }
+
+    @Override
+    public void action(String[] args) throws IOException {
+        var flags = Flags.parse(args, "-n");
+        fs.createDir(flags.get("-n"));
+    }
+}
