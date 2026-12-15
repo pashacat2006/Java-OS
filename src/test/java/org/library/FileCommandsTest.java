@@ -28,7 +28,7 @@ class FileCommandsTest {
     @Test
     void navigation() throws Exception {
         String output = run("cdir -name Мои файлы", "move -n \"Мои файлы\"", "cdir -n a/b",
-                "move -n a/b", "cd -n ..", "move -n /", "move -n \"~/Мои файлы\"", "pwd");
+                "move -n a/b", "move -n ..", "move -n /", "move -n \"~/Мои файлы\"", "pwd");
         assertTrue(output.contains("JavaOs~/Мои файлы/a/b> JavaOs~/Мои файлы/a> JavaOs~> JavaOs~/Мои файлы>"), output);
     }
 

@@ -77,7 +77,6 @@ public class Main {
         addCommand(commands, new CopyFileCommand());
         addCommand(commands, new RenameCommand());
         addCommand(commands, new DeleteCommand());
-        commands.put("cd", commands.get("move"));
     }
 
     public static void main(String[] args) {
