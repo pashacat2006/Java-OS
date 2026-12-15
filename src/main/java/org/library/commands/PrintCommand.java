@@ -16,7 +16,7 @@ public class PrintCommand implements Command {
 
     @Override
     public String getLore() {
-        return "show text flags -t text -u -r number";
+        return "-t <текст> [-u] [-r <число>] — вывести текст, -u — заглавными буквами, -r — число повторов";
     }
 
     @Override

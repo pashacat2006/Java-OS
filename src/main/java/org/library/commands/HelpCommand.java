@@ -16,7 +16,7 @@ public class HelpCommand implements Command{
 
     @Override
     public String getLore() {
-        return "show all command and show all lore command";
+        return "показать все команды и их описания";
     }
 
     @Override
@@ -25,6 +25,6 @@ public class HelpCommand implements Command{
             String lore = Main.commands.get(command).getLore();
             System.out.println(command + (lore.startsWith("-") ? " " : " — ") + lore);
         }
-        System.out.println("stop - stop os");
+        System.out.println("stop — завершить работу JavaOS");
     }
 }

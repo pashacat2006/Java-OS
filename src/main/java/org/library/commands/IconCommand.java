@@ -17,7 +17,7 @@ public class IconCommand implements Command{
 
     @Override
     public String getLore() {
-        return "show icon os";
+        return "показать логотип JavaOS";
     }
 
     @Override
