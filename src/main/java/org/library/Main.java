@@ -4,12 +4,14 @@ import org.library.FileTypes.Text;
 import org.library.Systems.FileSystem;
 import org.library.commands.*;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
-    public final static Map<String, Command> commands = new HashMap<>();
+    public final static Map<String, Command> commands = new LinkedHashMap<>();
     public final static FileSystem fs = new FileSystem("JavaOs_Disk");
 
     public static void paint_logo() {
@@ -24,17 +26,49 @@ public class Main {
         System.out.println(blue   + "  \\      /   " + orange + "_/ |\\__,_| \\_/ \\__,_|" + blue + "\\___/|____/ ");
         System.out.println(blue   + "   `----'   " + orange + "|__/                              " + reset + "\n");
     }
+    static String[] splitCommand(String line) {
+        var parts = new ArrayList<String>();
+        var word = new StringBuilder();
+        boolean quoted = false;
+        boolean started = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                quoted = !quoted;
+                started = true;
+            } else if (quoted && ch == '\\' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                word.append('"');
+                i++;
+            } else if (!quoted && Character.isWhitespace(ch)) {
+                if (started) parts.add(word.toString());
+                word.setLength(0);
+                started = false;
+            } else {
+                word.append(ch);
+                started = true;
+            }
+        }
+        if (quoted) return null;
+        if (started) parts.add(word.toString());
+        return parts.toArray(String[]::new);
+    }
+
     public static void terminal(Scanner sc, Map<String, Command> comandMap, Permissions perm) {
         while (true) {
-            System.out.print("JavaOs~> ");
+            System.out.print("JavaOs" + fs.getPromptPath() + "> ");
+            if (!sc.hasNextLine()) break;
             String input = sc.nextLine().trim();
 
             if (input.isEmpty()) {
                 continue;
             }
 
-            String[] parts = input.split("\\s+");
-            String cmdName = parts[0].toLowerCase();
+            String[] parts = splitCommand(input);
+            if (parts == null) {
+                System.out.println("Закройте двойные кавычки");
+                continue;
+            }
+            String cmdName = parts[0].toLowerCase(Locale.ROOT);
 
             if (cmdName.equals("stop")) {
                 System.out.println("Завершение работы JavaOS...");
@@ -53,7 +87,7 @@ public class Main {
         }
     }
     private static void addCommand(Map<String, Command> map, Command cmd) {
-        map.put(cmd.getName().toLowerCase(), cmd);
+        map.put(cmd.getName().toLowerCase(Locale.ROOT), cmd);
     }
     public static void main(String[] args) {
         paint_logo();
@@ -63,8 +97,7 @@ public class Main {
         addCommand(commands,new PrintCommand());
         addCommand(commands,new IconCommand());
         addCommand(commands,new HelpCommand());
-        addCommand(commands,new CreateDirCommand());
-        addCommand(commands,new CreateFileCommand());
+        FileCommands.register(commands, fs);
 
         fs.registerFileType(new Text());
 

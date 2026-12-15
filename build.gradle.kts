@@ -1,5 +1,13 @@
 plugins {
-    id("java")
+    application
+}
+
+application {
+    mainClass.set("org.library.Main")
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
 group = "org.library"
