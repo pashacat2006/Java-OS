@@ -21,7 +21,7 @@ public class CreateDirCommand implements Command {
 
     @Override
     public String getName() {
-        return "mdir";
+        return "cdir";
     }
 
     @Override

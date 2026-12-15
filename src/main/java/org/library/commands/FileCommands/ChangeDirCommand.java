@@ -21,7 +21,7 @@ public class ChangeDirCommand implements Command {
 
     @Override
     public String getName() {
-        return "cd";
+        return "move";
     }
 
     @Override

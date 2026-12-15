@@ -96,7 +96,7 @@ public class Main {
         try {
             cmd.action(args);
         } catch (DirectoryNotEmptyException e) {
-            System.out.println("Папка не пуста. Для удаления с содержимым используйте rm -n <путь> -r");
+            System.out.println("Папка не пуста. Для удаления с содержимым используйте del -n <путь> -r");
         } catch (FileAlreadyExistsException e) {
             System.out.println("Такой файл или папка уже существует");
         } catch (NoSuchFileException e) {
@@ -116,12 +116,11 @@ public class Main {
         addCommand(commands, new CreateDirCommand(fs));
         addCommand(commands, new CreateFileCommand(fs));
         addCommand(commands, new ReadFileCommand(fs));
-        addCommand(commands, new EditFileCommand(fs));
-        addCommand(commands, new AppendFileCommand(fs));
+        addCommand(commands, new AddFileCommand(fs));
         addCommand(commands, new CopyFileCommand(fs));
-        addCommand(commands, new MoveCommand(fs));
-        addCommand(commands, new RemoveCommand(fs));
-        commands.put("mkdir", commands.get("mdir"));
+        addCommand(commands, new RenameCommand(fs));
+        addCommand(commands, new DeleteCommand(fs));
+        commands.put("cd", commands.get("move"));
     }
 
     private static void addCommand(Map<String, Command> map, Command cmd) {

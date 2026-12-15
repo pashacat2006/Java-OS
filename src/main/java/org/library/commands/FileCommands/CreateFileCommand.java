@@ -30,7 +30,7 @@ public class CreateFileCommand implements Command {
 
     @Override
     public String getLore() {
-        return "-n <имя> [-t txt] [-v текст] — создать файл .txt";
+        return "-n <имя> [-t txt] [-v текст] — создать файл .txt или заменить текст через -v";
     }
 
     @Override
@@ -40,6 +40,6 @@ public class CreateFileCommand implements Command {
         if (!Set.of("txt", ".txt", "text").contains(type)) {
             throw new IllegalArgumentException("Неизвестный тип файла " + type);
         }
-        fs.writeFile(flags.get("-n"), new Text(), flags.getOrDefault("-v", ""));
+        fs.writeFile(flags.get("-n"), new Text(), flags.getOrDefault("-v", ""), flags.containsKey("-v"));
     }
 }

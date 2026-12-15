@@ -7,10 +7,10 @@ import org.library.commands.Flags;
 
 import java.io.IOException;
 
-public class MoveCommand implements Command {
+public class RenameCommand implements Command {
     private final FileSystem fs;
 
-    public MoveCommand(FileSystem fs) {
+    public RenameCommand(FileSystem fs) {
         this.fs = fs;
     }
 
@@ -21,12 +21,12 @@ public class MoveCommand implements Command {
 
     @Override
     public String getName() {
-        return "mv";
+        return "rne";
     }
 
     @Override
     public String getLore() {
-        return "-n <путь> -d <новый путь> — переместить или переименовать";
+        return "-n <путь> -d <новый путь> — переименовать или переместить";
     }
 
     @Override

@@ -72,7 +72,7 @@ public class FileSystem {
         System.out.println("Папка создана: " + name);
     }
 
-    public void writeFile(String name, FileType type, Object data) throws IOException {
+    public void writeFile(String name, FileType type, Object data, boolean overwrite) throws IOException {
         boolean isAllowed = type.typesFile().stream().anyMatch(c -> c.isInstance(data));
         if (!isAllowed) {
             System.out.println("Ошибка: формат " + type.formatFile() + " не поддерживает тип " + data.getClass().getSimpleName());
@@ -80,11 +80,16 @@ public class FileSystem {
         }
 
         String fullName = name.toLowerCase(java.util.Locale.ROOT).endsWith(type.formatFile()) ? name : name + type.formatFile();
-        Files.writeString(resolveSafe(fullName), type.serialize(data), StandardOpenOption.CREATE_NEW);
+        Path target = resolveSafe(fullName);
+        if (overwrite) {
+            Files.writeString(target, type.serialize(data));
+        } else {
+            Files.writeString(target, type.serialize(data), StandardOpenOption.CREATE_NEW);
+        }
         System.out.println("Файл сохранён: " + fullName);
     }
 
-    public void editFile(String name, Object data, boolean append) throws IOException {
+    public void appendFile(String name, Object data) throws IOException {
         Path target = resolveSafe(name);
         if (!Files.isRegularFile(target)) throw new NoSuchFileException(name);
         FileType type = detectType(name);
@@ -92,14 +97,10 @@ public class FileSystem {
             throw new IllegalArgumentException("Неподдерживаемый тип данных");
         }
         String text = type == null ? String.valueOf(data) : type.serialize(data);
-        if (append && Files.size(target) > 0) text = "\n" + text;
-        Files.writeString(target, text, append ? StandardOpenOption.APPEND : StandardOpenOption.TRUNCATE_EXISTING);
+        if (Files.size(target) > 0) text = "\n" + text;
+        Files.writeString(target, text, StandardOpenOption.APPEND);
         if (type != null) type.synt();
         System.out.println("Файл изменён: " + name);
-    }
-
-    public void appendFile(String name, Object data) throws IOException {
-        editFile(name, data, true);
     }
 
     public void readFile(String name) throws IOException {
@@ -126,8 +127,11 @@ public class FileSystem {
     }
 
     public void move(String from, String to) throws IOException {
-        Files.move(movable(from), resolveSafe(to));
-        System.out.println("Перемещено: " + to);
+        Path source = movable(from);
+        Path destination = resolveSafe(to);
+        Files.move(source, destination);
+        boolean renamed = source.getParent().equals(destination.getParent());
+        System.out.println((renamed ? "Переименовано: " : "Перемещено: ") + to);
     }
 
     public void copyFile(String from, String to) throws IOException {

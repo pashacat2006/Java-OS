@@ -7,10 +7,10 @@ import org.library.commands.Flags;
 
 import java.io.IOException;
 
-public class RemoveCommand implements Command {
+public class AddFileCommand implements Command {
     private final FileSystem fs;
 
-    public RemoveCommand(FileSystem fs) {
+    public AddFileCommand(FileSystem fs) {
         this.fs = fs;
     }
 
@@ -21,17 +21,17 @@ public class RemoveCommand implements Command {
 
     @Override
     public String getName() {
-        return "rm";
+        return "add";
     }
 
     @Override
     public String getLore() {
-        return "-n <путь> [-r] — удалить, с -r также всё содержимое папки";
+        return "-n <путь> -v <текст> — добавить строку";
     }
 
     @Override
     public void action(String[] args) throws IOException {
-        var flags = Flags.parse(args, "-n", "-r?");
-        fs.delete(flags.get("-n"), flags.containsKey("-r"));
+        var flags = Flags.parse(args, "-n", "-v");
+        fs.appendFile(flags.get("-n"), flags.get("-v"));
     }
 }

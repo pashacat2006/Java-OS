@@ -7,10 +7,10 @@ import org.library.commands.Flags;
 
 import java.io.IOException;
 
-public class EditFileCommand implements Command {
+public class DeleteCommand implements Command {
     private final FileSystem fs;
 
-    public EditFileCommand(FileSystem fs) {
+    public DeleteCommand(FileSystem fs) {
         this.fs = fs;
     }
 
@@ -21,17 +21,17 @@ public class EditFileCommand implements Command {
 
     @Override
     public String getName() {
-        return "edit";
+        return "del";
     }
 
     @Override
     public String getLore() {
-        return "-n <путь> -v <текст> — заменить содержимое";
+        return "-n <путь> [-r] — удалить, с -r также всё содержимое папки";
     }
 
     @Override
     public void action(String[] args) throws IOException {
-        var flags = Flags.parse(args, "-n", "-v");
-        fs.editFile(flags.get("-n"), flags.get("-v"), false);
+        var flags = Flags.parse(args, "-n", "-r?");
+        fs.delete(flags.get("-n"), flags.containsKey("-r"));
     }
 }

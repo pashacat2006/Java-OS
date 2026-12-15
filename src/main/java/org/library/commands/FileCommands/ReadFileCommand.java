@@ -21,7 +21,7 @@ public class ReadFileCommand implements Command {
 
     @Override
     public String getName() {
-        return "cat";
+        return "read";
     }
 
     @Override
