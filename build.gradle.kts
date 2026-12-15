@@ -6,6 +6,12 @@ application {
     mainClass.set("org.library.Main")
 }
 
+tasks.jar {
+    manifest {
+        attributes["Main-Class"] = application.mainClass.get()
+    }
+}
+
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
