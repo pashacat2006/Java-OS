@@ -3,7 +3,6 @@ package org.library.commands.FileCommands;
 import org.library.Permissions;
 import org.library.Main;
 import org.library.commands.Command;
-import org.library.commands.Flags;
 import org.library.FileTypes.Text;
 
 import java.util.Locale;
@@ -30,12 +29,39 @@ public class CreateFileCommand implements Command {
     @Override
     public void action(String[] args) {
         try {
-            var flags = Flags.parse(args, "-n", "-t?", "-v?");
-            String type = flags.getOrDefault("-t", "txt").toLowerCase(Locale.ROOT);
+            String name = null;
+            String type = null;
+            String value = null;
+            for (int i = 0; i < args.length;) {
+                String flag = args[i++].toLowerCase(java.util.Locale.ROOT);
+                int start = i;
+                while (i < args.length && !args[i].startsWith("-")) i++;
+                if (start == i) throw new IllegalArgumentException("Укажите значение для " + flag);
+                String text = String.join(" ", java.util.Arrays.copyOfRange(args, start, i));
+                switch (flag) {
+                    case "-n", "-name" -> {
+                        if (name != null) throw new IllegalArgumentException("Повторный флаг -n");
+                        name = text;
+                    }
+                    case "-t", "-type" -> {
+                        if (type != null) throw new IllegalArgumentException("Повторный флаг -t");
+                        type = text;
+                    }
+                    case "-v", "-value" -> {
+                        if (value != null) throw new IllegalArgumentException("Повторный флаг -v");
+                        value = text;
+                    }
+                    default -> throw new IllegalArgumentException("Неизвестный аргумент " + flag);
+                }
+            }
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException(getName() + " " + getLore());
+            }
+            type = type == null ? "txt" : type.toLowerCase(Locale.ROOT);
             if (!Set.of("txt", ".txt", "text").contains(type)) {
                 throw new IllegalArgumentException("Неизвестный тип файла " + type);
             }
-            Main.fs.writeFile(flags.get("-n"), new Text(), flags.getOrDefault("-v", ""), flags.containsKey("-v"));
+            Main.fs.writeFile(name, new Text(), value == null ? "" : value, value != null);
         } catch (java.nio.file.FileAlreadyExistsException e) {
             System.out.println("Такой файл или папка уже существует");
         } catch (IOException | SecurityException | IllegalArgumentException e) {

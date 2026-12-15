@@ -3,7 +3,6 @@ package org.library.commands.FileCommands;
 import org.library.Permissions;
 import org.library.Main;
 import org.library.commands.Command;
-import org.library.commands.Flags;
 
 import java.io.IOException;
 
@@ -25,8 +24,11 @@ public class ListFilesCommand implements Command {
 
     @Override
     public void action(String[] args) {
+        if (args.length != 0) {
+            System.out.println("Команда " + getName() + " не принимает аргументы");
+            return;
+        }
         try {
-            Flags.parse(args);
             Main.fs.listFiles();
         } catch (IOException | SecurityException | IllegalArgumentException e) {
             System.out.println("Ошибка: " + e.getMessage());

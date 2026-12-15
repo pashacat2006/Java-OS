@@ -5,6 +5,7 @@ import org.library.Systems.FileSystem;
 import org.library.commands.*;
 import org.library.commands.FileCommands.*;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -36,12 +37,34 @@ public class Main {
                 continue;
             }
 
-            String[] parts = Flags.splitCommand(input);
-            if (parts == null) {
+            var words = new ArrayList<String>();
+            var word = new StringBuilder();
+            boolean quoted = false;
+            boolean started = false;
+            for (int i = 0; i < input.length(); i++) {
+                char ch = input.charAt(i);
+                if (ch == '"') {
+                    quoted = !quoted;
+                    started = true;
+                } else if (quoted && ch == '\\' && i + 1 < input.length() && input.charAt(i + 1) == '"') {
+                    word.append('"');
+                    i++;
+                } else if (!quoted && Character.isWhitespace(ch)) {
+                    if (started) words.add(word.toString());
+                    word.setLength(0);
+                    started = false;
+                } else {
+                    word.append(ch);
+                    started = true;
+                }
+            }
+            if (quoted) {
                 System.out.println("Закройте двойные кавычки");
                 continue;
             }
-            String cmdName = parts[0].toLowerCase(Locale.ROOT);
+            if (started) words.add(word.toString());
+            if (words.isEmpty()) continue;
+            String cmdName = words.getFirst().toLowerCase(Locale.ROOT);
 
             if (cmdName.equals("stop")) {
                 System.out.println("Завершение работы JavaOS...");
@@ -52,7 +75,7 @@ public class Main {
             if (cmd == null) {
                 System.out.println("Команда не найдена");
             } else if (perm.ordinal() >= cmd.getPermission().ordinal()) {
-                String[] args = java.util.Arrays.copyOfRange(parts, 1, parts.length);
+                String[] args = words.subList(1, words.size()).toArray(String[]::new);
                 cmd.action(args);
             } else {
                 System.out.println("У вас недостаточно прав! Нужен уровень: " + cmd.getPermission());

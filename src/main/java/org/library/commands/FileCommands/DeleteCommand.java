@@ -3,7 +3,6 @@ package org.library.commands.FileCommands;
 import org.library.Permissions;
 import org.library.Main;
 import org.library.commands.Command;
-import org.library.commands.Flags;
 
 import java.io.IOException;
 
@@ -26,8 +25,31 @@ public class DeleteCommand implements Command {
     @Override
     public void action(String[] args) {
         try {
-            var flags = Flags.parse(args, "-n", "-r?");
-            Main.fs.delete(flags.get("-n"), flags.containsKey("-r"));
+            String name = null;
+            boolean recursive = false;
+            for (int i = 0; i < args.length;) {
+                String flag = args[i++].toLowerCase(java.util.Locale.ROOT);
+                if (flag.equals("-r") || flag.equals("-recursive")) {
+                    if (recursive) throw new IllegalArgumentException("Повторный флаг -r");
+                    recursive = true;
+                    continue;
+                }
+                int start = i;
+                while (i < args.length && !args[i].startsWith("-")) i++;
+                if (start == i) throw new IllegalArgumentException("Укажите значение для " + flag);
+                String text = String.join(" ", java.util.Arrays.copyOfRange(args, start, i));
+                switch (flag) {
+                    case "-n", "-name" -> {
+                        if (name != null) throw new IllegalArgumentException("Повторный флаг -n");
+                        name = text;
+                    }
+                    default -> throw new IllegalArgumentException("Неизвестный аргумент " + flag);
+                }
+            }
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException(getName() + " " + getLore());
+            }
+            Main.fs.delete(name, recursive);
         } catch (java.nio.file.DirectoryNotEmptyException e) {
             System.out.println("Папка не пуста. Для удаления с содержимым используйте del -n <путь> -r");
         } catch (IOException | SecurityException | IllegalArgumentException e) {

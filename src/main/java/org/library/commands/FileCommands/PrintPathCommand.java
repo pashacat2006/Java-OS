@@ -3,7 +3,6 @@ package org.library.commands.FileCommands;
 import org.library.Permissions;
 import org.library.Main;
 import org.library.commands.Command;
-import org.library.commands.Flags;
 
 public class PrintPathCommand implements Command {
     @Override
@@ -23,11 +22,10 @@ public class PrintPathCommand implements Command {
 
     @Override
     public void action(String[] args) {
-        try {
-            Flags.parse(args);
-            System.out.println(Main.fs.getPromptPath());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        if (args.length != 0) {
+            System.out.println("Команда " + getName() + " не принимает аргументы");
+            return;
         }
+        System.out.println(Main.fs.getPromptPath());
     }
 }
