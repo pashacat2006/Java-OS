@@ -5,12 +5,6 @@ import org.library.Systems.FileSystem;
 import org.library.commands.*;
 import org.library.commands.FileCommands.*;
 
-import java.io.IOException;
-import java.nio.file.DirectoryNotEmptyException;
-import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.NoSuchFileException;
-
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -32,33 +26,6 @@ public class Main {
         System.out.println(blue   + "  \\      /   " + orange + "_/ |\\__,_| \\_/ \\__,_|" + blue + "\\___/|____/ ");
         System.out.println(blue   + "   `----'   " + orange + "|__/                              " + reset + "\n");
     }
-    static String[] splitCommand(String line) {
-        var parts = new ArrayList<String>();
-        var word = new StringBuilder();
-        boolean quoted = false;
-        boolean started = false;
-        for (int i = 0; i < line.length(); i++) {
-            char ch = line.charAt(i);
-            if (ch == '"') {
-                quoted = !quoted;
-                started = true;
-            } else if (quoted && ch == '\\' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                word.append('"');
-                i++;
-            } else if (!quoted && Character.isWhitespace(ch)) {
-                if (started) parts.add(word.toString());
-                word.setLength(0);
-                started = false;
-            } else {
-                word.append(ch);
-                started = true;
-            }
-        }
-        if (quoted) return null;
-        if (started) parts.add(word.toString());
-        return parts.toArray(String[]::new);
-    }
-
     public static void terminal(Scanner sc, Map<String, Command> comandMap, Permissions perm) {
         while (true) {
             System.out.print("JavaOs" + fs.getPromptPath() + "> ");
@@ -69,7 +36,7 @@ public class Main {
                 continue;
             }
 
-            String[] parts = splitCommand(input);
+            String[] parts = Flags.splitCommand(input);
             if (parts == null) {
                 System.out.println("Закройте двойные кавычки");
                 continue;
@@ -86,55 +53,39 @@ public class Main {
                 System.out.println("Команда не найдена");
             } else if (perm.ordinal() >= cmd.getPermission().ordinal()) {
                 String[] args = java.util.Arrays.copyOfRange(parts, 1, parts.length);
-                execute(cmd, args);
+                cmd.action(args);
             } else {
                 System.out.println("У вас недостаточно прав! Нужен уровень: " + cmd.getPermission());
             }
         }
     }
-    static void execute(Command cmd, String[] args) {
-        try {
-            cmd.action(args);
-        } catch (DirectoryNotEmptyException e) {
-            System.out.println("Папка не пуста. Для удаления с содержимым используйте del -n <путь> -r");
-        } catch (FileAlreadyExistsException e) {
-            System.out.println("Такой файл или папка уже существует");
-        } catch (NoSuchFileException e) {
-            System.out.println("Файл или папка не найдены");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-            System.out.println(cmd.getName() + " " + cmd.getLore());
-        } catch (IOException | SecurityException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
-    }
-
-    static void registerFileCommands(Map<String, Command> commands, FileSystem fs) {
-        addCommand(commands, new PrintPathCommand(fs));
-        addCommand(commands, new ListFilesCommand(fs));
-        addCommand(commands, new ChangeDirCommand(fs));
-        addCommand(commands, new CreateDirCommand(fs));
-        addCommand(commands, new CreateFileCommand(fs));
-        addCommand(commands, new ReadFileCommand(fs));
-        addCommand(commands, new AddFileCommand(fs));
-        addCommand(commands, new CopyFileCommand(fs));
-        addCommand(commands, new RenameCommand(fs));
-        addCommand(commands, new DeleteCommand(fs));
-        commands.put("cd", commands.get("move"));
-    }
-
     private static void addCommand(Map<String, Command> map, Command cmd) {
         map.put(cmd.getName().toLowerCase(Locale.ROOT), cmd);
     }
+
+    private static void registerCommands() {
+        addCommand(commands, new PrintCommand());
+        addCommand(commands, new IconCommand());
+        addCommand(commands, new HelpCommand());
+        addCommand(commands, new PrintPathCommand());
+        addCommand(commands, new ListFilesCommand());
+        addCommand(commands, new ChangeDirCommand());
+        addCommand(commands, new CreateDirCommand());
+        addCommand(commands, new CreateFileCommand());
+        addCommand(commands, new ReadFileCommand());
+        addCommand(commands, new AddFileCommand());
+        addCommand(commands, new CopyFileCommand());
+        addCommand(commands, new RenameCommand());
+        addCommand(commands, new DeleteCommand());
+        commands.put("cd", commands.get("move"));
+    }
+
     public static void main(String[] args) {
         paint_logo();
         Scanner input = new Scanner(System.in);
         Permissions user_permission = Permissions.GUEST;
 
-        addCommand(commands,new PrintCommand());
-        addCommand(commands,new IconCommand());
-        addCommand(commands,new HelpCommand());
-        registerFileCommands(commands, fs);
+        registerCommands();
 
         fs.registerFileType(new Text());
 

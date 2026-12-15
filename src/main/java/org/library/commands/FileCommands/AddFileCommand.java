@@ -1,19 +1,13 @@
 package org.library.commands.FileCommands;
 
 import org.library.Permissions;
-import org.library.Systems.FileSystem;
+import org.library.Main;
 import org.library.commands.Command;
 import org.library.commands.Flags;
 
 import java.io.IOException;
 
 public class AddFileCommand implements Command {
-    private final FileSystem fs;
-
-    public AddFileCommand(FileSystem fs) {
-        this.fs = fs;
-    }
-
     @Override
     public Permissions getPermission() {
         return Permissions.GUEST;
@@ -30,8 +24,12 @@ public class AddFileCommand implements Command {
     }
 
     @Override
-    public void action(String[] args) throws IOException {
-        var flags = Flags.parse(args, "-n", "-v");
-        fs.appendFile(flags.get("-n"), flags.get("-v"));
+    public void action(String[] args) {
+        try {
+            var flags = Flags.parse(args, "-n", "-v");
+            Main.fs.appendFile(flags.get("-n"), flags.get("-v"));
+        } catch (IOException | SecurityException | IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }

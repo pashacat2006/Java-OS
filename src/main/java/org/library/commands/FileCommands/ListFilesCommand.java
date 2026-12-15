@@ -1,19 +1,13 @@
 package org.library.commands.FileCommands;
 
 import org.library.Permissions;
-import org.library.Systems.FileSystem;
+import org.library.Main;
 import org.library.commands.Command;
 import org.library.commands.Flags;
 
 import java.io.IOException;
 
 public class ListFilesCommand implements Command {
-    private final FileSystem fs;
-
-    public ListFilesCommand(FileSystem fs) {
-        this.fs = fs;
-    }
-
     @Override
     public Permissions getPermission() {
         return Permissions.GUEST;
@@ -30,8 +24,12 @@ public class ListFilesCommand implements Command {
     }
 
     @Override
-    public void action(String[] args) throws IOException {
-        Flags.parse(args);
-        fs.listFiles();
+    public void action(String[] args) {
+        try {
+            Flags.parse(args);
+            Main.fs.listFiles();
+        } catch (IOException | SecurityException | IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }

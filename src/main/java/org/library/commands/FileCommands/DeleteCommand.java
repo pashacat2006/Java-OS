@@ -1,19 +1,13 @@
 package org.library.commands.FileCommands;
 
 import org.library.Permissions;
-import org.library.Systems.FileSystem;
+import org.library.Main;
 import org.library.commands.Command;
 import org.library.commands.Flags;
 
 import java.io.IOException;
 
 public class DeleteCommand implements Command {
-    private final FileSystem fs;
-
-    public DeleteCommand(FileSystem fs) {
-        this.fs = fs;
-    }
-
     @Override
     public Permissions getPermission() {
         return Permissions.GUEST;
@@ -30,8 +24,14 @@ public class DeleteCommand implements Command {
     }
 
     @Override
-    public void action(String[] args) throws IOException {
-        var flags = Flags.parse(args, "-n", "-r?");
-        fs.delete(flags.get("-n"), flags.containsKey("-r"));
+    public void action(String[] args) {
+        try {
+            var flags = Flags.parse(args, "-n", "-r?");
+            Main.fs.delete(flags.get("-n"), flags.containsKey("-r"));
+        } catch (java.nio.file.DirectoryNotEmptyException e) {
+            System.out.println("Папка не пуста. Для удаления с содержимым используйте del -n <путь> -r");
+        } catch (IOException | SecurityException | IllegalArgumentException e) {
+            System.out.println("Ошибка: " + e.getMessage());
+        }
     }
 }

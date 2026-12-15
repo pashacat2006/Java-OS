@@ -1,5 +1,6 @@
 package org.library.commands;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -7,6 +8,33 @@ import java.util.Set;
 
 public final class Flags {
     private Flags() {}
+
+    public static String[] splitCommand(String line) {
+        var parts = new ArrayList<String>();
+        var word = new StringBuilder();
+        boolean quoted = false;
+        boolean started = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                quoted = !quoted;
+                started = true;
+            } else if (quoted && ch == '\\' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                word.append('"');
+                i++;
+            } else if (!quoted && Character.isWhitespace(ch)) {
+                if (started) parts.add(word.toString());
+                word.setLength(0);
+                started = false;
+            } else {
+                word.append(ch);
+                started = true;
+            }
+        }
+        if (quoted) return null;
+        if (started) parts.add(word.toString());
+        return parts.toArray(String[]::new);
+    }
 
     // Суффикс ? обозначает необязательный флаг. Только -r не требует значения.
     public static Map<String, String> parse(String[] args, String... allowed) {
