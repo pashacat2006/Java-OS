@@ -2,18 +2,22 @@ package org.library;
 
 import org.library.FileTypes.Text;
 import org.library.Systems.FileSystem;
+import org.library.Systems.Security;
 import org.library.commands.*;
 import org.library.commands.FileCommands.*;
 
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Scanner;
 
-public class Main {
+public class Main extends Security {
     public final static Map<String, Command> commands = new LinkedHashMap<>();
     public final static FileSystem fs = new FileSystem("JavaOs_Disk");
+    public static Permissions user_permission = Permissions.GUEST;
 
     public static void paint_logo() {
         String orange = "\u001B[38;5;208m";
@@ -27,6 +31,7 @@ public class Main {
         System.out.println(blue   + "  \\      /   " + orange + "_/ |\\__,_| \\_/ \\__,_|" + blue + "\\___/|____/ ");
         System.out.println(blue   + "   `----'   " + orange + "|__/                              " + reset + "\n");
     }
+
     public static void terminal(Scanner sc, Map<String, Command> comandMap, Permissions perm) {
         while (true) {
             System.out.print("JavaOs" + fs.getPromptPath() + "> ");
@@ -82,8 +87,19 @@ public class Main {
             }
         }
     }
+
     private static void addCommand(Map<String, Command> map, Command cmd) {
         map.put(cmd.getName().toLowerCase(Locale.ROOT), cmd);
+    }
+
+    private static void initStorage() {
+        try {
+            SFS.createDir("~/PSD");
+            SFS.writeFile("~/PSD/ps", new Text(), "", false);
+        } catch (FileAlreadyExistsException ignored) {
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private static void registerCommands() {
@@ -100,17 +116,19 @@ public class Main {
         addCommand(commands, new CopyFileCommand());
         addCommand(commands, new RenameCommand());
         addCommand(commands, new DeleteCommand());
+        addCommand(commands,new ChangeUserCommand());
     }
 
     public static void main(String[] args) {
         paint_logo();
         Scanner input = new Scanner(System.in);
-        Permissions user_permission = Permissions.GUEST;
+
+        initStorage();
 
         registerCommands();
 
         fs.registerFileType(new Text());
 
-        terminal(input,commands,user_permission);
+        terminal(input, commands, user_permission);
     }
 }
